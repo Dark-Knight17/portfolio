@@ -456,6 +456,52 @@
     border-bottom:1px solid transparent;
   }
   footer a.email:hover{border-bottom-color:var(--amber);}
+  .footer-meta{
+    margin-top:1.25rem;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:.9rem;
+    flex-wrap:wrap;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.76rem;
+    color:var(--text-dim);
+  }
+  .visitor-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:.5rem;
+    padding:.35rem .75rem;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:999px;
+    color:var(--text-dim);
+  }
+  .visitor-badge[hidden]{
+    display:none;
+  }
+  .visitor-badge-dot{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--teal);
+    flex-shrink:0;
+  }
+  .visitor-badge strong{
+    color:var(--text);
+    font-weight:600;
+  }
+  .analytics-link{
+    color:var(--text-dim);
+    text-decoration:none;
+    border-bottom:1px dashed var(--line);
+    padding-bottom:1px;
+    transition:color .2s, border-color .2s;
+  }
+  .analytics-link:hover{
+    color:var(--amber);
+    border-color:var(--amber);
+  }
 
   @media (prefers-reduced-motion: reduce){
     .dot, .type-caret{animation:none;}
@@ -630,8 +676,16 @@
 
 <footer>
   <p>Built by Israel Pedro — reach out at <a class="email" href="mailto:pedroisrael980@gmail.com">pedroisrael980@gmail.com</a> • <a class="email" href="tel:+2348166264674">+234 816 626 4674</a></p>
+  <div class="footer-meta">
+    <div id="visitor-badge" class="visitor-badge" role="status" aria-live="polite" hidden>
+      <span class="visitor-badge-dot" aria-hidden="true"></span>
+      <span><strong id="unique-visitor-count">0</strong> <span id="unique-visitor-label">unique visitors</span> · <strong id="total-visit-count">0</strong> <span id="total-visit-label">visits</span></span>
+    </div>
+    <a class="analytics-link" href="analytics.html" aria-label="Open private analytics dashboard">analytics</a>
+  </div>
 </footer>
 
+<script src="analytics-config.js"></script>
 <script>
   // typewriter hero heading
   const heading = document.getElementById('typed-heading');
@@ -669,6 +723,56 @@
       });
     });
   });
+
+  // anonymous public visitor counter (backend records IP only; public response has counts only)
+  (async function trackPortfolioVisit() {
+    const rawEndpoint = window.PORTFOLIO_ANALYTICS_CONFIG?.endpoint;
+    const endpoint = typeof rawEndpoint === 'string' ? rawEndpoint.trim().replace(/\/+$/, '') : '';
+    if (!endpoint) return;
+
+    const badge = document.getElementById('visitor-badge');
+    const uniqueEl = document.getElementById('unique-visitor-count');
+    const uniqueLabel = document.getElementById('unique-visitor-label');
+    const totalEl = document.getElementById('total-visit-count');
+    const totalLabel = document.getElementById('total-visit-label');
+    if (!badge || !uniqueEl || !uniqueLabel || !totalEl || !totalLabel) return;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+    try {
+      const response = await fetch(`${endpoint}/visit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: window.location.pathname || '/' }),
+        signal: controller.signal,
+        keepalive: true,
+      });
+      if (!response.ok) return;
+
+      const data = await response.json();
+      if (
+        !data ||
+        typeof data.uniqueVisitors !== 'number' ||
+        typeof data.totalVisits !== 'number' ||
+        !Number.isFinite(data.uniqueVisitors) ||
+        !Number.isFinite(data.totalVisits)
+      ) {
+        return;
+      }
+
+      const formatter = new Intl.NumberFormat();
+      uniqueEl.textContent = formatter.format(data.uniqueVisitors);
+      uniqueLabel.textContent = data.uniqueVisitors === 1 ? 'unique visitor' : 'unique visitors';
+      totalEl.textContent = formatter.format(data.totalVisits);
+      totalLabel.textContent = data.totalVisits === 1 ? 'visit' : 'visits';
+      badge.hidden = false;
+    } catch {
+      // Fail silently so a network or backend issue never affects the portfolio
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  })();
 </script>
 
 </body>

@@ -1,3 +1,9 @@
 # Raw captures / recordings
 videos/*Google Chrome*.mp4
 .images/
+
+# Environment secrets (never commit)
+.env
+.env.local
+.env.*.local
+supabase/.temp/

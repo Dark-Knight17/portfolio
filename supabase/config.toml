@@ -1,0 +1,6 @@
+# Supabase Edge Function configuration
+# Allows public visitors to reach /visit and /stats without embedding any JWT in static HTML.
+# Admin access to /admin/visits is protected server-side via ADMIN_PASSCODE.
+
+[functions.analytics]
+verify_jwt = false
