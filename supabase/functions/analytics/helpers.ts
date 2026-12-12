@@ -74,6 +74,15 @@ export function sanitizePath(raw: unknown): string {
   return stripped.slice(0, 120) || '/';
 }
 
+const VISITOR_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// Anonymous random visitor ID generated in the browser. Only a well-formed UUID is accepted.
+export function sanitizeVisitorId(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const normalized = raw.trim().toLowerCase();
+  return VISITOR_ID_PATTERN.test(normalized) ? normalized : null;
+}
+
 export function parseAllowedOrigins(envValue?: string | null): string[] {
   if (!envValue || !envValue.trim()) {
     return DEFAULT_ALLOWED_ORIGINS;

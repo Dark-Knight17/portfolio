@@ -8,6 +8,7 @@ import {
   parseAllowedOrigins,
   resolveCorsOrigin,
   sanitizePath,
+  sanitizeVisitorId,
   timingSafeEqualStrings,
 } from './helpers.ts';
 
@@ -90,7 +91,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   try {
     const supabase = createServiceClient();
 
-    // POST /visit — record an anonymous IP-based visit and return public counts only
+    // POST /visit — record an anonymous visit (random browser ID, falling back to IP) and return public counts only
     if (req.method === 'POST' && subPath === '/visit') {
       const clientIp = extractClientIp(req.headers);
       if (!clientIp) {
@@ -98,12 +99,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
 
       let path = '/';
+      let visitorId: string | null = null;
       try {
         const contentLength = Number(req.headers.get('content-length') ?? '0');
         if (contentLength > 0 && contentLength <= 2048) {
           const payload = await req.json();
           if (payload && typeof payload === 'object') {
-            path = sanitizePath((payload as Record<string, unknown>).path);
+            const body = payload as Record<string, unknown>;
+            path = sanitizePath(body.path);
+            visitorId = sanitizeVisitorId(body.visitorId);
           }
         }
       } catch {
@@ -114,6 +118,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         p_ip: clientIp,
         p_path: path,
         p_dedupe_minutes: getDedupeWindowMinutes(),
+        p_visitor_id: visitorId,
       });
 
       if (error || !Array.isArray(data) || data.length === 0) {
