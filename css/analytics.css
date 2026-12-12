@@ -315,6 +315,25 @@ tbody tr:hover{background:rgba(255,255,255,0.02);}
   background:var(--bg);
   color:var(--teal);
 }
+.visitor-cell{
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+}
+.visitor-tag{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.8rem;
+  font-weight:500;
+  color:var(--teal);
+  white-space:nowrap;
+}
+.visitor-tag.ip-only{
+  font-size:.72rem;
+  padding:.15rem .5rem;
+  border-radius:999px;
+  border:1px dashed var(--line);
+  color:var(--text-dim);
+}
 .dim-cell{
   font-family:'IBM Plex Mono',monospace;
   font-size:.8rem;

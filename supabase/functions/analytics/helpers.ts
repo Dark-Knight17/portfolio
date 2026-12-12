@@ -165,7 +165,8 @@ export function parseAdminQueryParams(url: URL): AdminQueryParams {
     Number.isFinite(rawPageSize) && rawPageSize >= 1 ? Math.min(rawPageSize, 100) : 25;
 
   const rawSearch = (url.searchParams.get('search') ?? '').trim();
-  const search = rawSearch.replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45);
+  // IP characters plus '-' so visitor IDs (UUIDs) can be searched too
+  const search = rawSearch.replace(/[^0-9a-fA-F:.\-]/g, '').slice(0, 45);
 
   return { view, page, pageSize, search };
 }

@@ -44,17 +44,21 @@
 
     const lines = [];
     if (payload.view === 'log') {
-      lines.push(['id', 'ip_address', 'page_path', 'visited_at'].join(','));
+      lines.push(['id', 'visitor_id', 'ip_address', 'page_path', 'visited_at'].join(','));
       payload.items.forEach((item) => {
         lines.push(
-          [item.id, item.ipAddress, item.pagePath, item.visitedAt].map(escapeCsvCell).join(','),
+          [item.id, item.visitorId, item.ipAddress, item.pagePath, item.visitedAt]
+            .map(escapeCsvCell)
+            .join(','),
         );
       });
     } else {
-      lines.push(['ip_address', 'visit_count', 'first_seen', 'last_seen'].join(','));
+      lines.push(
+        ['visitor_id', 'latest_ip', 'ip_count', 'visit_count', 'first_seen', 'last_seen'].join(','),
+      );
       payload.items.forEach((item) => {
         lines.push(
-          [item.ipAddress, item.visitCount, item.firstSeen, item.lastSeen]
+          [item.visitorId, item.latestIp, item.ipCount, item.visitCount, item.firstSeen, item.lastSeen]
             .map(escapeCsvCell)
             .join(','),
         );
@@ -66,7 +70,7 @@
     const link = document.createElement('a');
     const stamp = new Date().toISOString().slice(0, 10);
     link.href = url;
-    link.download = `portfolio-${payload.view}-ips-${stamp}.csv`;
+    link.download = `portfolio-${payload.view === 'log' ? 'visit-log' : 'visitors'}-${stamp}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();

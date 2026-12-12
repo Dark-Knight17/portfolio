@@ -157,7 +157,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    // GET /admin/visits — private admin-only IP analytics with pagination & IP search
+    // GET /admin/visits — private admin-only visitor analytics with pagination & IP / visitor ID search
     if (req.method === 'GET' && subPath === '/admin/visits') {
       const configuredPasscode = Deno.env.get('ADMIN_PASSCODE');
       if (!configuredPasscode || configuredPasscode.length < 8) {
@@ -235,6 +235,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
               ipAddress: String(row.ip_address),
               pagePath: String(row.page_path),
               visitedAt: String(row.visited_at),
+              visitorId: row.visitor_id ? String(row.visitor_id) : null,
             })),
             pagination: { page, pageSize, totalItems, totalPages },
           },
@@ -243,15 +244,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
         );
       }
 
-      const uniqueResult = await supabase.rpc('get_unique_visitor_ips', {
+      const uniqueResult = await supabase.rpc('get_unique_visitors', {
         p_limit: pageSize,
         p_offset: offset,
         p_search: search || null,
       });
 
       if (uniqueResult.error) {
-        console.error('get_unique_visitor_ips failed:', uniqueResult.error.message);
-        return errorResponse(500, 'INTERNAL_ERROR', 'Unable to load visitor IPs', corsOrigin);
+        console.error('get_unique_visitors failed:', uniqueResult.error.message);
+        return errorResponse(500, 'INTERNAL_ERROR', 'Unable to load visitors', corsOrigin);
       }
 
       const rows = Array.isArray(uniqueResult.data) ? uniqueResult.data : [];
@@ -263,7 +264,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
           view: 'unique',
           summary,
           items: rows.map((row) => ({
-            ipAddress: String(row.ip_address),
+            visitorId: row.visitor_id ? String(row.visitor_id) : null,
+            latestIp: String(row.latest_ip),
+            ipCount: Number(row.ip_count),
             visitCount: Number(row.visit_count),
             firstSeen: String(row.first_seen),
             lastSeen: String(row.last_seen),

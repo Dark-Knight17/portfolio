@@ -27,15 +27,15 @@
     return `${Math.floor(diffSec / 86400)}d ago`;
   }
 
-  function createCopyButton(ipAddress) {
+  function createCopyButton(value, ariaLabel) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn subtle';
     btn.textContent = 'Copy';
-    btn.setAttribute('aria-label', `Copy IP address ${ipAddress}`);
+    btn.setAttribute('aria-label', ariaLabel);
     btn.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(ipAddress);
+        await navigator.clipboard.writeText(value);
         btn.textContent = 'Copied';
       } catch {
         btn.textContent = 'Failed';
@@ -55,8 +55,41 @@
     const ipText = document.createElement('span');
     ipText.textContent = ipAddress;
 
-    wrap.append(ipText, createCopyButton(ipAddress));
+    wrap.append(ipText, createCopyButton(ipAddress, `Copy IP address ${ipAddress}`));
     td.appendChild(wrap);
+    return td;
+  }
+
+  // Shows the first 8 characters of the anonymous browser ID (full ID on hover and copy).
+  // Visits recorded without an ID are grouped by IP and marked "IP only".
+  function createVisitorCell(visitorId) {
+    const td = document.createElement('td');
+    if (!visitorId) {
+      const tag = document.createElement('span');
+      tag.className = 'visitor-tag ip-only';
+      tag.textContent = 'IP only';
+      tag.title = 'Recorded without a browser ID; grouped by IP address';
+      td.appendChild(tag);
+      return td;
+    }
+
+    const wrap = document.createElement('span');
+    wrap.className = 'visitor-cell';
+    const idText = document.createElement('span');
+    idText.className = 'visitor-tag';
+    idText.textContent = visitorId.slice(0, 8);
+    idText.title = visitorId;
+    wrap.append(idText, createCopyButton(visitorId, `Copy visitor ID ${visitorId}`));
+    td.appendChild(wrap);
+    return td;
+  }
+
+  function createPillCell(value) {
+    const td = document.createElement('td');
+    const pill = document.createElement('span');
+    pill.className = 'count-pill';
+    pill.textContent = numFmt.format(Number(value ?? 0));
+    td.appendChild(pill);
     return td;
   }
 
@@ -107,12 +140,12 @@
 
       if (items.length === 0) {
         if (searchQuery) {
-          dom.emptyStateTitle.textContent = 'No matching IP addresses';
+          dom.emptyStateTitle.textContent = 'No matching visitors';
           dom.emptyStateMessage.textContent = `No visitor records matched "${searchQuery}". Try clearing the search filter.`;
         } else {
           dom.emptyStateTitle.textContent = 'No visits recorded yet';
           dom.emptyStateMessage.textContent =
-            'Once people visit your portfolio, their IP addresses and timestamps will appear here.';
+            'Once people visit your portfolio, they will appear here.';
         }
         setTableState('empty');
         return;
@@ -121,10 +154,11 @@
       dom.tableBody.textContent = '';
 
       if (payload.view === 'log') {
-        renderTableHeaders(['IP Address', 'Page Path', 'Visited At', 'Relative']);
+        renderTableHeaders(['Visitor', 'IP Address', 'Page Path', 'Visited At', 'Relative']);
         items.forEach((item) => {
           const tr = document.createElement('tr');
           tr.append(
+            createVisitorCell(item.visitorId ? String(item.visitorId) : null),
             createIpCell(String(item.ipAddress ?? '')),
             createDimCell(String(item.pagePath ?? '/')),
             createDimCell(formatDate(item.visitedAt)),
@@ -133,15 +167,9 @@
           dom.tableBody.appendChild(tr);
         });
       } else {
-        renderTableHeaders(['IP Address', 'Visits', 'First Seen', 'Last Seen']);
+        renderTableHeaders(['Visitor', 'Latest IP', 'IPs Used', 'Visits', 'First Seen', 'Last Seen']);
         items.forEach((item) => {
           const tr = document.createElement('tr');
-
-          const countTd = document.createElement('td');
-          const pill = document.createElement('span');
-          pill.className = 'count-pill';
-          pill.textContent = numFmt.format(Number(item.visitCount ?? 0));
-          countTd.appendChild(pill);
 
           const rel = formatRelative(item.lastSeen);
           const lastSeenText = rel
@@ -149,8 +177,10 @@
             : formatDate(item.lastSeen);
 
           tr.append(
-            createIpCell(String(item.ipAddress ?? '')),
-            countTd,
+            createVisitorCell(item.visitorId ? String(item.visitorId) : null),
+            createIpCell(String(item.latestIp ?? '')),
+            createPillCell(item.ipCount),
+            createPillCell(item.visitCount),
             createDimCell(formatDate(item.firstSeen)),
             createDimCell(lastSeenText),
           );
