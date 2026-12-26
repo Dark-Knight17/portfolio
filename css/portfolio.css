@@ -194,7 +194,6 @@
   margin-bottom:.9rem;
 }
 .project-path .flagship{color:var(--amber);}
-.project-path .wip{color:var(--teal);}
 
 .project h3{
   font-family:'IBM Plex Mono',monospace;
@@ -234,13 +233,6 @@
 .project-media{
   position:relative;
 }
-.project-media img{
-  width:100%;
-  height:auto;
-  display:block;
-  border-radius:6px;
-  border:1px solid var(--line);
-}
 video{
   width:100%;
   display:block;
@@ -248,10 +240,19 @@ video{
   border:1px solid var(--line);
   background:#000;
 }
-/* phone recordings: same frame as the landscape demos */
-video.portrait{
-  aspect-ratio:16 / 9;
-  object-fit:contain;
+/* phone recordings: upright, as tall as the landscape demos */
+.portrait-frame{
+  aspect-ratio:16 / 10;
+  display:flex;
+  justify-content:center;
+}
+.portrait-frame video{
+  width:auto;
+  height:100%;
+  aspect-ratio:220 / 480;
+}
+@media (max-width:560px){
+  .portrait-frame{aspect-ratio:auto;height:320px;} /* keeps the controls usable */
 }
 .media-caption{
   font-family:'IBM Plex Mono',monospace;
