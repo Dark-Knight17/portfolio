@@ -194,6 +194,7 @@
   margin-bottom:.9rem;
 }
 .project-path .flagship{color:var(--amber);}
+.project-path .wip{color:var(--teal);}
 
 .project h3{
   font-family:'IBM Plex Mono',monospace;
@@ -232,6 +233,13 @@
 
 .project-media{
   position:relative;
+}
+.project-media img{
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:6px;
+  border:1px solid var(--line);
 }
 video{
   width:100%;
