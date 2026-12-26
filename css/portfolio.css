@@ -248,9 +248,9 @@ video{
   border:1px solid var(--line);
   background:#000;
 }
-/* phone recordings: cap the height instead of filling the column width */
+/* phone recordings: same frame as the landscape demos */
 video.portrait{
-  height:min(560px, 80vh);
+  aspect-ratio:16 / 9;
   object-fit:contain;
 }
 .media-caption{
