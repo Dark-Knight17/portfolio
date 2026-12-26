@@ -248,6 +248,11 @@ video{
   border:1px solid var(--line);
   background:#000;
 }
+/* phone recordings: cap the height instead of filling the column width */
+video.portrait{
+  height:min(560px, 80vh);
+  object-fit:contain;
+}
 .media-caption{
   font-family:'IBM Plex Mono',monospace;
   font-size:.8rem;
