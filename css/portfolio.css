@@ -194,6 +194,7 @@
   margin-bottom:.9rem;
 }
 .project-path .flagship{color:var(--amber);}
+.project-path .wip{color:var(--teal);}
 
 .project h3{
   font-family:'IBM Plex Mono',monospace;
@@ -233,12 +234,24 @@
 .project-media{
   position:relative;
 }
+.project-media img{
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:6px;
+  border:1px solid var(--line);
+}
 video{
   width:100%;
   display:block;
   border-radius:6px;
   border:1px solid var(--line);
   background:#000;
+}
+/* phone recordings: cap the height instead of filling the column width */
+video.portrait{
+  height:min(560px, 80vh);
+  object-fit:contain;
 }
 .media-caption{
   font-family:'IBM Plex Mono',monospace;
